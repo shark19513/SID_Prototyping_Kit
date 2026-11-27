@@ -20,3 +20,6 @@
 
 # Ignore recorded demo material
 **/demo/
+
+# Ignore the max patch
+OSC_client.maxpat
