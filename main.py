@@ -38,66 +38,98 @@ def set_min_value():
     global min_value
     print(  "\nENTER        - Set minimum play range value",
             "\nN + ENTER    - Don't set minimum play range value")
-    user_input = input().lower()
 
-    if user_input == "n":
-        min_value = -1 # Set to a value outside the range [0 - 1]
-        print("No minimum play range value set")
-    else:
-        min_value = osc_data
-        print(f"Minimum play range value set to {osc_data}")
+    while True:
+        user_input = input().lower()
+
+        if user_input == "n":
+            min_value = -1 # Set to a value outside the range [0 - 1]
+            print("No minimum play range value set")
+            break
+        elif not user_input:
+            min_value = osc_data
+            print(f"Minimum play range value set to {osc_data}")
+            break
+        else:
+            print("Illegal input, try again")
 
 
 def set_max_value():
     global max_value
     print(  "\nENTER        - Set maximum play range value",
             "\nN + ENTER    - Don't set maximum play range value")
-    user_input = input().lower()
 
-    if user_input == "n":
-        max_value = 2 # Set to a value outside the range [0-1]
-        print("No maximum play range value set")
-    else:
-        max_value = osc_data
-        print(f"Maximum play range value set to {osc_data}")
+    while True:
+        user_input = input().lower()
+
+        if user_input == "n":
+            max_value = 2 # Set to a value outside the range [0-1]
+            print("No maximum play range value set")
+            break
+        elif not user_input:
+            max_value = osc_data
+            print(f"Maximum play range value set to {osc_data}")
+            break
+        else:
+            print("Illegal input, try again")
 
 
 def set_volume_link():
     global volume_link
-    global normalize_volume
     print( "\nLink OSC data input to volume? (Y/N) + ENTER")
-    user_input = input().lower()
 
-    if user_input == "y":
-        volume_link = True
-        print("OSC data input linked to volume")
+    while True:
+        user_input = input().lower()
 
-        print("\nNormalize? (Y/N) + ENTER")
+        if user_input == "y":
+            volume_link = True
+            print("OSC data input linked to volume")
+            set_normalization()
+            break
+        elif user_input == "n":
+            volume_link = False
+            print("OSC data input not linked to volume")
+            break
+        else:
+            print("Illegal input, try again")
+
+
+def set_normalization():
+    global normalize_volume
+    print("\nNormalize? (Y/N) + ENTER")
+
+    while True:
         user_input = input().lower()
 
         if user_input == "y":
             normalize_volume = True
             print("Normalization on")
+            break
         elif user_input == "n":
             normalize_volume = False
             print("Normalization off")
-
-    elif user_input == "n":
-        volume_link = False
-        print("OSC data input not linked to volume")
+            break
+        else:
+            print("Illegal input, try again")
 
 
 def set_loop():
         global loop
         print("\nLoop? (Y/N) + ENTER")
-        user_input = input().lower()
 
-        if user_input == "y":
-            loop = True
-            print("Loop on")
-        elif user_input == "n":
-            loop = False
-            print("Loop off")
+        while True:
+            user_input = input().lower()
+
+            if user_input == "y":
+                loop = True
+                print("Loop on")
+                break
+            elif user_input == "n":
+                loop = False
+                print("Loop off")
+                break
+            else:
+                print("Illegal input, try again")
 
 
 # Run OSC server in background thread
