@@ -9,7 +9,7 @@
             "modernui": 1
         },
         "classnamespace": "box",
-        "rect": [ 635.0, 203.0, 763.0, 602.0 ],
+        "rect": [ 526.0, 177.0, 584.0, 780.0 ],
         "boxes": [
             {
                 "box": {
@@ -83,8 +83,8 @@
                     "numinlets": 2,
                     "numoutlets": 1,
                     "outlettype": [ "" ],
-                    "patching_rect": [ 138.0, 262.0, 54.0, 22.0 ],
-                    "text": "/pitch $1"
+                    "patching_rect": [ 138.0, 262.0, 77.0, 22.0 ],
+                    "text": "/osc_data $1"
                 }
             },
             {
@@ -93,8 +93,8 @@
                     "maxclass": "newobj",
                     "numinlets": 1,
                     "numoutlets": 0,
-                    "patching_rect": [ 138.0, 304.0, 151.0, 22.0 ],
-                    "text": "udpsend 172.20.10.2 9009"
+                    "patching_rect": [ 138.0, 304.0, 138.0, 22.0 ],
+                    "text": "udpsend 127.0.0.1 9008"
                 }
             },
             {

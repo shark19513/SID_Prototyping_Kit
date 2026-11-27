@@ -4,11 +4,10 @@ from pythonosc.dispatcher import Dispatcher
 import threading
 from pygame import mixer
 
-#TODO: Add averaging filter
 #TODO: Check behavior with negative values
 
 receive_port    = 9008
-ip_address      = "127.0.0.1" # PiRouter = 192.168.0.1 (???)
+ip_address      = "127.0.0.1" # PiRouter = 192.168.1.1
 
 #NOTE: These variables could perhaps go into a dictionary for each sound
 osc_data            = 0
@@ -18,6 +17,8 @@ is_playing          = False
 volume_link         = False
 normalize_volume    = False
 loop                = False
+prev_volume         = 0
+curr_volume         = 0
 
 
 def handle_osc_data(address, *args):
@@ -109,7 +110,7 @@ sound = mixer.Sound("audio/ambience_loop.flac")
 channel = None
 sound.set_volume(1)
 
-
+# Main processing loop
 try:
     set_min_value()     # Ask user for minimum value of play range
     set_max_value()     # Ask user for maximum value of pay range
@@ -132,9 +133,21 @@ try:
                 channel = None
         # If the sound is not looping it finishes on its own
 
+        # Set volume if linked to osc data
         if volume_link and channel is not None and channel.get_busy():
             if normalize_volume:
-                channel.set_volume((osc_data - min_value) / (max_value - min_value)) # Normalize to [0-1]
+                # Normalize target volume to [0-1]
+                target_volume = (osc_data - min_value) / (max_value - min_value)
+            else:
+                target_volume = osc_data
+
+            target_volume = max(0.0, min(1.0, target_volume)) # Clamp volume to [0 - 1]
+
+            # Low-pass filter to prevent clicks
+            curr_volume = 0.75 * prev_volume + 0.25 * target_volume
+            prev_volume = curr_volume
+
+            channel.set_volume(curr_volume)
 
         time.sleep(0.001)
 
