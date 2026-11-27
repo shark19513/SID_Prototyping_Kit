@@ -4,13 +4,78 @@
         "appversion": {
             "major": 9,
             "minor": 2,
-            "revision": 0,
+            "revision": 1,
             "architecture": "x64",
             "modernui": 1
         },
         "classnamespace": "box",
-        "rect": [ -1395.0, 241.0, 1000.0, 780.0 ],
+        "rect": [ 635.0, 203.0, 763.0, 602.0 ],
         "boxes": [
+            {
+                "box": {
+                    "floatoutput": 1,
+                    "id": "obj-12",
+                    "maxclass": "slider",
+                    "min": -1.0,
+                    "numinlets": 1,
+                    "numoutlets": 1,
+                    "outlettype": [ "" ],
+                    "parameter_enable": 0,
+                    "patching_rect": [ 463.0, 384.0, 20.0, 140.0 ],
+                    "size": 2.0
+                }
+            },
+            {
+                "box": {
+                    "floatoutput": 1,
+                    "id": "obj-11",
+                    "maxclass": "slider",
+                    "min": -1.0,
+                    "numinlets": 1,
+                    "numoutlets": 1,
+                    "outlettype": [ "" ],
+                    "parameter_enable": 0,
+                    "patching_rect": [ 432.0, 384.0, 20.0, 140.0 ],
+                    "size": 2.0
+                }
+            },
+            {
+                "box": {
+                    "floatoutput": 1,
+                    "id": "obj-10",
+                    "maxclass": "slider",
+                    "min": -1.0,
+                    "numinlets": 1,
+                    "numoutlets": 1,
+                    "outlettype": [ "" ],
+                    "parameter_enable": 0,
+                    "patching_rect": [ 398.82, 384.0, 20.0, 140.0 ],
+                    "size": 2.0
+                }
+            },
+            {
+                "box": {
+                    "id": "obj-6",
+                    "linecount": 2,
+                    "maxclass": "message",
+                    "numinlets": 2,
+                    "numoutlets": 1,
+                    "outlettype": [ "" ],
+                    "patching_rect": [ 314.0, 404.0, 50.0, 35.0 ],
+                    "text": "0.825928"
+                }
+            },
+            {
+                "box": {
+                    "id": "obj-2",
+                    "maxclass": "newobj",
+                    "numinlets": 4,
+                    "numoutlets": 4,
+                    "outlettype": [ "", "", "", "" ],
+                    "patching_rect": [ 398.82, 308.0, 119.0, 22.0 ],
+                    "text": "route /pitch /roll /yaw"
+                }
+            },
             {
                 "box": {
                     "id": "obj-18",
@@ -18,8 +83,8 @@
                     "numinlets": 2,
                     "numoutlets": 1,
                     "outlettype": [ "" ],
-                    "patching_rect": [ 138.0, 262.0, 77.0, 22.0 ],
-                    "text": "/osc_data $1"
+                    "patching_rect": [ 138.0, 262.0, 54.0, 22.0 ],
+                    "text": "/pitch $1"
                 }
             },
             {
@@ -28,8 +93,8 @@
                     "maxclass": "newobj",
                     "numinlets": 1,
                     "numoutlets": 0,
-                    "patching_rect": [ 138.0, 304.0, 138.0, 22.0 ],
-                    "text": "udpsend 127.0.0.1 9008"
+                    "patching_rect": [ 138.0, 304.0, 151.0, 22.0 ],
+                    "text": "udpsend 172.20.10.2 9009"
                 }
             },
             {
@@ -55,7 +120,7 @@
                     "orientation": 1,
                     "outlettype": [ "" ],
                     "parameter_enable": 0,
-                    "patching_rect": [ 138.0, 151.0, 296.0, 44.0 ],
+                    "patching_rect": [ 138.0, 146.0, 296.0, 44.0 ],
                     "size": 1.0,
                     "style": "rnbomonokai",
                     "varname": "slider"
@@ -67,6 +132,32 @@
                 "patchline": {
                     "destination": [ "obj-8", 0 ],
                     "source": [ "obj-18", 0 ]
+                }
+            },
+            {
+                "patchline": {
+                    "destination": [ "obj-10", 0 ],
+                    "order": 0,
+                    "source": [ "obj-2", 0 ]
+                }
+            },
+            {
+                "patchline": {
+                    "destination": [ "obj-11", 0 ],
+                    "source": [ "obj-2", 1 ]
+                }
+            },
+            {
+                "patchline": {
+                    "destination": [ "obj-12", 0 ],
+                    "source": [ "obj-2", 2 ]
+                }
+            },
+            {
+                "patchline": {
+                    "destination": [ "obj-6", 1 ],
+                    "order": 1,
+                    "source": [ "obj-2", 0 ]
                 }
             },
             {

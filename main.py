@@ -4,14 +4,16 @@ from pythonosc.dispatcher import Dispatcher
 import threading
 from pygame import mixer
 
+#TODO: Add averaging filter
+#TODO: Check behavior with negative values
 
 receive_port    = 9008
-ip_address      = "127.0.0.1"
+ip_address      = "127.0.0.1" # PiRouter = 192.168.0.1 (???)
 
 #NOTE: These variables could perhaps go into a dictionary for each sound
 osc_data            = 0
 min_value           = -1
-max_value            = 2
+max_value           = 2
 is_playing          = False
 volume_link         = False
 normalize_volume    = False
@@ -39,10 +41,10 @@ def set_min_value():
 
     if user_input == "n":
         min_value = -1 # Set to a value outside the range [0 - 1]
-        print("No start value set")
+        print("No minimum play range value set")
     else:
         min_value = osc_data
-        print(f"Start value set to {osc_data}")
+        print(f"Minimum play range value set to {osc_data}")
 
 
 def set_max_value():
@@ -53,10 +55,10 @@ def set_max_value():
 
     if user_input == "n":
         max_value = 2 # Set to a value outside the range [0-1]
-        print("No stop value set")
+        print("No maximum play range value set")
     else:
         max_value = osc_data
-        print(f"Stop value set to {osc_data}")
+        print(f"Maximum play range value set to {osc_data}")
 
 
 def set_volume_link():
@@ -103,7 +105,7 @@ server_thread.start()
 
 
 mixer.init()
-sound = mixer.Sound("audio/vine_boom.mp3")
+sound = mixer.Sound("audio/ambience_loop.flac")
 channel = None
 sound.set_volume(1)
 
