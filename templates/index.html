@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <link rel="stylesheet" href="../static/style.css" />
+    <meta charset="UTF-8">
+    <title>PiSite</title>
+</head>
+<body>
+    <header class="header">
+        <div class="topNav">
+            <a class="navItem" href="/">HOME</a>
+        </div>
+    </header>
+
+    <div class="mainContent">
+
+        <div class="column">
+            <div class="welcomeText">
+                <h1>Welcome to the site of ...</h1>
+                <p>Blablablabla</p>
+            </div>
+            <div class="nav">
+                <h2>Which sensor do you want to configure?</h2>
+                <div class="list">
+                    {% for i in subPages%}
+                    <ul><a class="navItem" href="{{i}}">{{i}}</a></ul>
+                    {%endfor%}
+                </div>
+            </div>
+        </div>
+
+
+        <div class="column">
+            <h1>DROP FILES HERE</h1>
+        </div>
+    </div>
+
+</body>
+</html>

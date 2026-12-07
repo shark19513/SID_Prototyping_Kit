@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="stylesheet" href="../static/style.css" />
+  <meta charset="UTF-8">
+    <title>{{value}}</title>
+</head>
+<body>
+
+  <header class="header">
+    <div class="topNav">
+      <a class="navItem" href="/">HOME</a>
+    </div>
+  </header>
+
+  <div class="mainContent">
+
+    <h1>{{page}}</h1>
+
+    <div class="row mainRow">
+
+
+        <div class="UI_element reset_button">
+          <form action="#" method="post">
+          <label class="reset_button_element">Start value:  {{ settings.startValue }}  </label>
+          <button class="reset_button_element" id="resetStartValue" name="resetStartValue">Reset</button>
+          </form>
+        </div>
+
+      <hr>
+
+        <div class="UI_element reset_button">
+          <form action="#" method="post">
+          <label class="reset_button_element">Stop value: {{ settings.stopValue }}</label>
+          <button class="reset_button_element" id="resetStopValue" name="resetStopValue">Reset</button>
+          </form>
+        </div>
+
+      <hr>
+
+      <div class="row">
+
+        <div class="column">
+          <div class="UI_element dropdown">
+            <form action="#" method="post">
+            <label>Link: </label>
+            <select name="linkSelect" onchange="this.form.submit()">
+              {% for i in links%}
+              <option value="{{i}}">{{i}}</option>
+              {%endfor%}
+            </select>
+            </form>
+          </div>
+        </div>
+
+        <div class="column">
+          <div class="UI_element dropdown">
+            <form action="#" method="post">
+            <label>Audio file: </label>
+            <select name="audioFileSelect" onchange="this.form.submit()">
+              {% for i in audioFiles%}
+              <option value="{{i}}">{{i}}</option>
+              {%endfor%}
+            </select>
+            </form>
+          </div>
+        </div>
+
+      </div>
+
+      <hr>
+
+      <div class="row">
+        <div class="column">
+          <div class="UI_element button">
+            <form action="#" method="post">
+            <button id="loop" name="loop">Loop</button>
+            </form>
+          </div>
+        </div>
+        <div class="column">
+          <div class="UI_element button">
+            <form action="#" method="post">
+            <button id="normalise" name="normalise">Normalise</button>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <hr>
+
+      <div class="UI_element dropdown">
+        <form action="#" method="post">
+        <label>Audio channel: </label>
+        <select name="audioChannelSelect" onchange="this.form.submit()">
+          {% for i in audioChannels%}
+          <option value="{{i}}">{{i}}</option>
+          {%endfor%}
+        </select>
+        </form>
+      </div>
+
+    </div>
+
+  </div>
+
+</body>
+</html>

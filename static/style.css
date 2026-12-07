@@ -1,0 +1,31 @@
+body{
+    margin: 0;
+    background-color: #FFF8F0;
+    font-family: Arial;
+}
+
+.column{
+    float: left;
+    width: 50%;
+}
+
+.row{
+    display: table;
+    width: 100%;
+}
+
+/*.mainRow{*/
+/*    padding-left: 2%;*/
+/*}*/
+
+.mainContent{
+    padding-left: 4%;
+}
+
+/*.UI_element{*/
+/*    padding-bottom: 2%;*/
+/*}*/
+
+.reset_button_element{
+    display: inline-block;
+}
