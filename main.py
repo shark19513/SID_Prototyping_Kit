@@ -50,12 +50,12 @@ def reset_play_range():
 
 def set_min_value():
     global min_value
-    min_value = max(0, min(osc_data, 1))
+    min_value = max(0.0, min(osc_data, 1.0))
 
 
 def set_max_value():
     global max_value
-    max_value = max(0, min(osc_data, 1))
+    max_value = max(0.0, min(osc_data, 1.0))
 
 
 def set_volume_link(link_state):
