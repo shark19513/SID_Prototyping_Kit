@@ -4,15 +4,17 @@ from pythonosc.dispatcher import Dispatcher
 import threading
 from pygame import mixer
 
-#TODO: Check behavior with negative values
+
 
 receive_port    = 9008
 ip_address      = "127.0.0.1" # PiRouter = 192.168.1.1
 
+
+
 #NOTE: These variables could perhaps go into a dictionary for each sound
 osc_data            = 0
-min_value           = -1
-max_value           = 2
+min_value           = 0
+max_value           = 1
 is_playing          = False
 volume_link         = False
 normalize_volume    = False
@@ -21,9 +23,12 @@ prev_volume         = 0
 curr_volume         = 0
 
 
+""" --------- OSC communication functions --------- """
+
 def handle_osc_data(address, *args):
     global osc_data
     osc_data = args[0]
+
 
 def start_server():
     dispatcher = Dispatcher()
@@ -33,103 +38,40 @@ def start_server():
     server.serve_forever()
 
 
-#TODO: Add ValueErrors
+
+""" --------- Configuration setting functions --------- """
+
+def reset_play_range():
+    global min_value
+    global max_value
+    min_value = 0
+    max_value = 1
+
+
 def set_min_value():
     global min_value
-    print(  "\nENTER        - Set minimum play range value",
-            "\nN + ENTER    - Don't set minimum play range value")
-
-    while True:
-        user_input = input().lower()
-
-        if user_input == "n":
-            min_value = -1 # Set to a value outside the range [0 - 1]
-            print("No minimum play range value set")
-            break
-        elif not user_input:
-            min_value = osc_data
-            print(f"Minimum play range value set to {osc_data}")
-            break
-        else:
-            print("Illegal input, try again")
+    min_value = max(0, min(osc_data, 1))
 
 
 def set_max_value():
     global max_value
-    print(  "\nENTER        - Set maximum play range value",
-            "\nN + ENTER    - Don't set maximum play range value")
-
-    while True:
-        user_input = input().lower()
-
-        if user_input == "n":
-            max_value = 2 # Set to a value outside the range [0-1]
-            print("No maximum play range value set")
-            break
-        elif not user_input:
-            max_value = osc_data
-            print(f"Maximum play range value set to {osc_data}")
-            break
-        else:
-            print("Illegal input, try again")
+    max_value = max(0, min(osc_data, 1))
 
 
-def set_volume_link():
+def set_volume_link(link_state):
     global volume_link
-    print( "\nLink OSC data input to volume? (Y/N) + ENTER")
-
-    while True:
-        user_input = input().lower()
-
-        if user_input == "y":
-            volume_link = True
-            print("OSC data input linked to volume")
-            set_normalization()
-            break
-        elif user_input == "n":
-            volume_link = False
-            print("OSC data input not linked to volume")
-            break
-        else:
-            print("Illegal input, try again")
+    volume_link = link_state
 
 
-def set_normalization():
+def set_normalization(normalize_state):
     global normalize_volume
-    print("\nNormalize? (Y/N) + ENTER")
-
-    while True:
-        user_input = input().lower()
-
-        if user_input == "y":
-            normalize_volume = True
-            print("Normalization on")
-            break
-        elif user_input == "n":
-            normalize_volume = False
-            print("Normalization off")
-            break
-        else:
-            print("Illegal input, try again")
+    normalize_volume = normalize_state
 
 
-def set_loop():
+def set_loop(loop_state):
         global loop
-        print("\nLoop? (Y/N) + ENTER")
+        loop = loop_state
 
-        while True:
-            user_input = input().lower()
-
-            if user_input == "y":
-                loop = True
-                print("Loop on")
-                break
-            elif user_input == "n":
-                loop = False
-                print("Loop off")
-                break
-            else:
-                print("Illegal input, try again")
 
 
 # Run OSC server in background thread
@@ -137,18 +79,16 @@ server_thread = threading.Thread(target=start_server, daemon=True)
 server_thread.start()
 
 
+
 mixer.init()
 sound = mixer.Sound("audio/ambience_loop.flac")
 channel = None
 sound.set_volume(1)
 
-# Main processing loop
-try:
-    set_min_value()     # Ask user for minimum value of play range
-    set_max_value()     # Ask user for maximum value of pay range
-    set_volume_link()   # Ask user if they want to link the volume to the osc data input
-    set_loop()          # Ask user if they want to loop
 
+
+""" ---------- Main processing loop ---------- """
+try:
     while True:
         #TODO: no sound plays when min value is larger than max value
 
@@ -165,7 +105,7 @@ try:
                 channel = None
         # If the sound is not looping it finishes on its own
 
-        # Set volume if linked to osc data
+        # Set volume if linked to osc data #TODO: Consider a way to reverse the direction of the volume
         if volume_link and channel is not None and channel.get_busy():
             if normalize_volume:
                 # Normalize target volume to [0-1]
@@ -173,7 +113,8 @@ try:
             else:
                 target_volume = osc_data
 
-            target_volume = max(0.0, min(1.0, target_volume)) # Clamp volume to [0 - 1]
+            # Clamp volume to [0 - 1]
+            target_volume = max(0.0, min(1.0, target_volume))
 
             # Low-pass filter to prevent clicks
             curr_volume = 0.75 * prev_volume + 0.25 * target_volume
