@@ -44,7 +44,8 @@
           <div class="UI_element dropdown">
             <form action="#" method="post">
             <label>Link: </label>
-            <select name="linkSelect" onchange="this.form.submit()">
+<!--              TODO - ONCLICK NEEDS TO BE ONCHANGE LATER-->
+            <select name="linkSelect" onclick="this.form.submit()">
               {% for i in links%}
               <option value="{{i}}">{{i}}</option>
               {%endfor%}
