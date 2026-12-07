@@ -7,7 +7,7 @@ from pygame import mixer
 from flask import Flask, render_template, redirect, url_for, request
 
 
-
+#==================================================================================
 receive_port    = 9008
 ip_address      = "127.0.0.1" # PiRouter = 192.168.1.1
 
@@ -76,6 +76,97 @@ def set_loop(loop_state):
 
 
 
+#==========================FLASK THREAD==============================
+app = Flask(__name__)
+
+def run_flask_app():
+    app.run(debug=False)
+
+flask_thread = threading.Thread(target=run_flask_app, daemon=True)
+flask_thread.start()
+
+#============================FLASK CODE===============================
+
+@app.route('/', methods=["POST", "GET"])
+def index():
+    return render_template('index.html', subPages = subPages)
+
+
+@app.route('/<page>', methods=["POST", "GET"])
+def subPage(page):
+
+    if request.method == "POST":
+        if 'resetStartValue' in request.form:
+            set_min_value()
+        elif 'resetStopValue' in request.form:
+            set_max_value()
+        elif 'linkSelect' in request.form:
+            #TODO - fixme - this is not very nice, but it will be
+            if(request.form["linkSelect"] == "none"): link_state = False
+            else: link_state = True
+
+            set_volume_link(link_state)
+        elif 'audioFileSelect' in request.form:
+            #todo - does nothing now
+            doNothing()
+        elif 'loop' in request.form:
+            #todo - also ugly
+            set_loop(not loop)
+        elif 'normalise' in request.form:
+            #todo - not very nice either, but this is just to make it work rn
+            set_normalization(not normalize_volume)
+        elif 'audioChannelSelect' in request.form:
+            #todo - does nothing now
+            doNothing()
+        else: error()
+
+    #===============================ROUTING=================================
+    if page == '/':
+        return render_template('index.html')
+    elif page in subPages:
+        return render_template('page.html', page = page,
+                               links = links,
+                               audioFiles = audioFiles,
+                               audioChannels = audioChannels,
+                               settings = settings
+                               )
+    else:
+        return render_template('pageNotFound.html', page = page)
+
+
+
+def doNothing():
+    print("nothing")
+def error():
+    print("error")
+
+#========================Variables============================
+
+#use class to make this buildable for multiple sensors?
+settings = {
+    "sensor": "sensor1",
+    "startValue": -1,
+    "stopValue": 1,
+    "link": "gain",
+    "audioFile": "file1.wav",
+    "loopBool": True,
+    "normaliseBool": True,
+    "audioChannel": 1
+}
+
+#========================dropdown options=============================
+links = ["none", "gain"]
+audioFiles = ["file1.wav", "file2.wav", "file3.wav"]
+audioChannels = ["1", "2", "3"]
+
+#======================Usable links==================================
+subPages = ["sensor1", "sensor2", "sensor3"]
+
+#========================================END FLASK======================================================================
+
+
+
+
 # Run OSC server in background thread
 server_thread = threading.Thread(target=start_server, daemon=True)
 server_thread.start()
@@ -129,87 +220,3 @@ try:
 except KeyboardInterrupt:
     sound.stop()
     print("\nProgram terminated.")
-
-
-
-
-#============================FLASK CODE===============================
-app = Flask(__name__)
-
-@app.route('/', methods=["POST", "GET"])
-def index():
-    return render_template('index.html', subPages = subPages)
-
-
-@app.route('/<page>', methods=["POST", "GET"])
-def subPage(page):
-
-    if request.method == "POST":
-        if 'resetStartValue' in request.form:
-            set_min_value()
-        elif 'resetStopValue' in request.form:
-            set_max_value()
-        elif 'linkSelect' in request.form:
-            #TODO - fixme - this is not very nice, but it will be
-            if(request.form["linkSelect"] == "none"): link_state = False
-            else: link_state = True
-
-            set_volume_link(link_state)
-        elif 'audioFileSelect' in request.form:
-            #todo - does nothing now
-            doNothing()
-        elif 'loop' in request.form:
-            #todo - also ugly
-            set_loop(not loop)
-        elif 'normalise' in request.form:
-            #todo - not very nice either, but this is just to make it work rn
-            set_normalization(not normalize_volume)
-        elif 'audioChannelSelect' in request.form:
-            #todo - does nothing now
-            doNothing()
-        else: error()
-
-    #===============================ROUTING=================================
-    if page == '/':
-        return render_template('index.html')
-    elif page in subPages:
-        return render_template('page.html', page = page,
-                               links = links,
-                               audioFiles = audioFiles,
-                               audioChannels = audioChannels,
-                               settings = settings
-                               )
-    else:
-        return render_template('pageNotFound.html', page = page)
-
-
-
-# if __name__ == "__main__":
-#     app.run(host="127.0.0.9", port=8080, debug=True)
-
-def doNothing():
-    print("nothing")
-def error():
-    print("error")
-
-#========================Variables============================
-
-#use class to make this buildable for multiple sensors?
-settings = {
-    "sensor": "sensor1",
-    "startValue": -1,
-    "stopValue": 1,
-    "link": "gain",
-    "audioFile": "file1.wav",
-    "loopBool": True,
-    "normaliseBool": True,
-    "audioChannel": 1
-}
-
-#========================dropdown options=============================
-links = ["none", "gain"]
-audioFiles = ["file1.wav", "file2.wav", "file3.wav"]
-audioChannels = ["1", "2", "3"]
-
-#======================Usable links==================================
-subPages = ["sensor1", "sensor2", "sensor3"]
