@@ -23,3 +23,6 @@
 
 # Ignore the max patch
 OSC_client.maxpat
+
+# Ignore pycache
+**/__pycache__/
