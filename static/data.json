@@ -1,0 +1,23 @@
+{
+    "audio_files": [
+        "file1.wav",
+        "file2.wav",
+        "file3.wav"
+    ],
+    "links": [
+        "none",
+        "gain"
+    ],
+    "settings": {
+        "sensor": "sensor1",
+        "min_value": -1,
+        "max_value": 1,
+        "link": "none",
+        "audio_file": "file1.wav",
+        "loop": true,
+        "normalize_volume": true,
+        "audio_channel": 1,
+        "audioFile": "file1.wav",
+        "normalize": ""
+    }
+}

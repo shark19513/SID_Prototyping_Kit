@@ -14,18 +14,18 @@ body{
     width: 100%;
 }
 
-/*.mainRow{*/
-/*    padding-left: 2%;*/
-/*}*/
-
 .mainContent{
     padding-left: 4%;
 }
 
-/*.UI_element{*/
-/*    padding-bottom: 2%;*/
-/*}*/
+#loop{ background-color: red;  opacity: 90%}
 
-.reset_button_element{
-    display: inline-block;
-}
+#loop:hover{ opacity: 80%; }
+
+#loop:active { opacity: 100%; }
+
+#normalize{ background-color: green; opacity: 90%; }
+
+#normalize:hover{ opacity: 80%; }
+
+#normalize:active { opacity: 100%; }

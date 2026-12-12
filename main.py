@@ -4,16 +4,19 @@ from pythonosc.dispatcher import Dispatcher
 import threading
 from pygame import mixer
 
-from flask import Flask, render_template, redirect, url_for, request
+from flask import Flask, render_template, jsonify, request
+import json
 
 
-#==================================================================================
+""" ----------------- GLOBALS ----------------- """
+
 receive_port    = 9008
 ip_address      = "127.0.0.1" # PiRouter = 192.168.1.1
 
 
 
 #NOTE: These variables could perhaps go into a dictionary for each sound
+#TODO - these should be read from json file
 osc_data            = 0
 min_value           = 0
 max_value           = 1
@@ -23,6 +26,7 @@ normalize_volume    = False
 loop                = False
 prev_volume         = 0
 curr_volume         = 0
+
 
 
 """ --------- OSC communication functions --------- """
@@ -75,101 +79,125 @@ def set_normalization(normalize_state):
 
 
 def set_loop(loop_state):
-        global loop
-        loop = loop_state
-        print("Loop state: ", loop)
+    global loop
+    loop = loop_state
+    print("Loop state: ", loop)
 
 
 
-#==========================FLASK THREAD==============================
+
+""" -------------------- Flask thread -------------------- """
+
 app = Flask(__name__)
 
 def run_flask_app():
-    app.run(debug=False)
+    app.run("0.0.0.0", port=8000, debug=False)
 
 flask_thread = threading.Thread(target=run_flask_app, daemon=True)
 flask_thread.start()
 
-#============================FLASK CODE===============================
 
-@app.route('/', methods=["POST", "GET"])
+
+""" ----------- Functions and data for webserver ----------- """
+
+def get_json():
+    with open("static/data.json", "r") as file:
+        data = json.load(file)
+    return data
+
+def write_json(data):
+    with open("static/data.json", "w") as file:
+        file.write(json.dumps(data, indent=4))
+
+
+sub_pages = ["sensor1", "sensor2", "sensor3"]
+
+
+
+""" -------------------- Flask routing -------------------- """
+
+@app.route("/")
 def index():
-    return render_template('index.html', subPages = subPages)
+    return render_template('index.html', sub_pages = sub_pages)
 
 
-@app.route('/<page>', methods=["POST", "GET"])
-def subPage(page):
 
+@app.route("/<page>", methods=["POST", "GET"])
+def sub_page(page):
+
+#============================Functions===============================
     if request.method == "POST":
-        if 'resetStartValue' in request.form:
+        if 'resetMinValue' in request.form:
             set_min_value()
-        elif 'resetStopValue' in request.form:
+
+        elif 'resetMaxValue' in request.form:
             set_max_value()
+
         elif 'linkSelect' in request.form:
-            #TODO - fixme - this is not very nice, but it will be
+            #write updated values to json file
+            link = request.form["linkSelect"]
+            data = get_json()
+            data["settings"].update({"link": link})
+            write_json(data)
+
+            # change local setting
+            #TODO - fixme - this is not very nice
             if(request.form["linkSelect"] == "none"): link_state = False
             else: link_state = True
-
             set_volume_link(link_state)
+
         elif 'audioFileSelect' in request.form:
-            #todo - does nothing now
-            doNothing()
+            #write updated values to json file
+            audio_file = request.form["audioFileSelect"]
+            data = get_json()
+            data["settings"].update({"audio_file": audio_file})
+            write_json(data)
+
         elif 'loop' in request.form:
-            #todo - also ugly
+            #write updated values to json file
+            data = get_json()
+            loop = not data["settings"]["loop"]
+            data["settings"].update({"loop": loop})
+            write_json(data)
+
+            #change local settings
             set_loop(not loop)
-        elif 'normalise' in request.form:
+
+        elif 'normalize' in request.form:
+            #write updated values to json file
+            data = get_json()
+            normalize_volume = not data["settings"]["normalize_volume"]
+            data["settings"].update({"normalize_volume": normalize_volume})
+            write_json(data)
+
+            #change local settings
             #todo - not very nice either, but this is just to make it work rn
             set_normalization(not normalize_volume)
-        elif 'audioChannelSelect' in request.form:
-            #todo - does nothing now
-            doNothing()
-        else: error()
+        else: print("sub_page: ERROR - dunno what happened here")
 
-    #===============================ROUTING=================================
-    if page == '/':
+#============================ROUTING===============================
+    if page == "/":
         return render_template('index.html')
-    elif page in subPages:
-        return render_template('page.html', page = page,
-                               links = links,
-                               audioFiles = audioFiles,
-                               audioChannels = audioChannels,
-                               settings = settings
+    elif page in sub_pages:
+        return render_template('page.html',
+                               page = page,
+                               settings = get_json()["settings"]
                                )
     else:
         return render_template('pageNotFound.html', page = page)
 
 
 
-def doNothing():
-    print("nothing")
-def error():
-    print("error")
-
-#========================Variables============================
-
-#use class to make this buildable for multiple sensors?
-settings = {
-    "sensor": "sensor1",
-    "startValue": -1,
-    "stopValue": 1,
-    "link": "gain",
-    "audioFile": "file1.wav",
-    "loopBool": True,
-    "normaliseBool": True,
-    "audioChannel": 1
-}
-
-#========================dropdown options=============================
-links = ["none", "gain"]
-audioFiles = ["file1.wav", "file2.wav", "file3.wav"]
-audioChannels = ["1", "2", "3"]
-
-#======================Usable links==================================
-subPages = ["sensor1", "sensor2", "sensor3"]
-
-#========================================END FLASK======================================================================
+@app.route("/data")
+def answer_data_request():
+    data = get_json()
+    return jsonify(data)
 
 
+""" --------------- End Flask Code -------------- """
+
+
+""" ----------------- OSC thread ---------------- """
 
 
 # Run OSC server in background thread
@@ -198,9 +226,9 @@ try:
                 channel = sound.play(-1 if loop else 0)
         # If outside range, only stop the sound if it's looping
         elif loop:
-                if channel is not None and channel.get_busy():
-                    channel.stop()
-                channel = None
+            if channel is not None and channel.get_busy():
+                channel.stop()
+            channel = None
         # If the sound is not looping it finishes on its own
 
         # Set volume if linked to osc data #TODO: Consider a way to reverse the direction of the volume
