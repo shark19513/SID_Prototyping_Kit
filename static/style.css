@@ -18,6 +18,10 @@ body{
     padding-left: 4%;
 }
 
+.text{
+    padding-left: 4%;
+}
+
 #loop{ background-color: red;  opacity: 90%}
 
 #loop:hover{ opacity: 80%; }
