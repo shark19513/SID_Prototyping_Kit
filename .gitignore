@@ -16,7 +16,7 @@
 **/output.csv
 
 # Ignore folders containing audio files
-**/audio/
+#**/audio/
 
 # Ignore recorded demo material
 **/demo/
