@@ -14,9 +14,24 @@ receive_port    = 9008
 ip_address      = "127.0.0.1" # PiRouter = 192.168.1.1
 
 
+""" ----------- Functions and data for webserver ----------- """
+
+def get_json():
+    with open("static/data.json", "r") as file:
+        data = json.load(file)
+    return data
+
+def write_json(data):
+    with open("static/data.json", "w") as file:
+        file.write(json.dumps(data, indent=4))
+
+
+sub_pages = ["sensor1", "sensor2", "sensor3"]
+
+
 
 #NOTE: These variables could perhaps go into a dictionary for each sound
-#TODO - these should be read from json file
+
 osc_data            = 0
 min_value           = 0
 max_value           = 1
@@ -27,6 +42,16 @@ loop                = False
 prev_volume         = 0
 curr_volume         = 0
 
+
+#TODO - these should be read from json file
+data = get_json()
+
+loop = data["settings"]["loop"]
+normalize_volume = data["settings"]["normalize_volume"]
+
+if(data["settings"]["link"] == "gain"):
+    volume_link = True
+else: volume_link = False
 
 
 """ --------- OSC communication functions --------- """
@@ -98,22 +123,6 @@ flask_thread.start()
 
 
 
-""" ----------- Functions and data for webserver ----------- """
-
-def get_json():
-    with open("static/data.json", "r") as file:
-        data = json.load(file)
-    return data
-
-def write_json(data):
-    with open("static/data.json", "w") as file:
-        file.write(json.dumps(data, indent=4))
-
-
-sub_pages = ["sensor1", "sensor2", "sensor3"]
-
-
-
 """ -------------------- Flask routing -------------------- """
 
 @app.route("/")
@@ -130,8 +139,18 @@ def sub_page(page):
         if 'resetMinValue' in request.form:
             set_min_value()
 
+            value = min_value
+            data = get_json()
+            data["settings"].update({"min_value": value})
+            write_json(data)
+
         elif 'resetMaxValue' in request.form:
             set_max_value()
+
+            value = max_value
+            data = get_json()
+            data["settings"].update({"max_value": value})
+            write_json(data)
 
         elif 'linkSelect' in request.form:
             #write updated values to json file
