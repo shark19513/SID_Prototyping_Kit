@@ -175,8 +175,8 @@ def sub_page(page):
         elif 'loop' in request.form:
             #write updated values to json file
             data = get_json()
-            loop = not data["settings"]["loop"]
-            data["settings"].update({"loop": loop})
+            bool = not data["settings"]["loop"]
+            data["settings"].update({"loop": bool})
             write_json(data)
 
             #change local settings
@@ -185,8 +185,8 @@ def sub_page(page):
         elif 'normalize' in request.form:
             #write updated values to json file
             data = get_json()
-            normalize_volume = not data["settings"]["normalize_volume"]
-            data["settings"].update({"normalize_volume": normalize_volume})
+            bool = not data["settings"]["normalize_volume"]
+            data["settings"].update({"normalize_volume": bool})
             write_json(data)
 
             #change local settings
