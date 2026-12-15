@@ -11,7 +11,7 @@ import json
 """ ----------------- GLOBALS ----------------- """
 
 receive_port    = 9008
-ip_address      = "127.0.0.1" # PiRouter = 192.168.1.1
+ip_address      = "192.168.1.1"
 
 
 """ ----------- Functions and data for webserver ----------- """
