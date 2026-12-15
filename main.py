@@ -224,7 +224,7 @@ server_thread = threading.Thread(target=start_server, daemon=True)
 server_thread.start()
 
 
-
+mixer.pre_init(44100,-16,2, 1024)
 mixer.init()
 sound = mixer.Sound("audio/ambience_loop.flac")
 channel = None
